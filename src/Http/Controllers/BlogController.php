@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 use Nikv\Blog\Models\BlogPost;
+use Nikv\Blog\Support\BlogReferralAnalytics;
 
 class BlogController extends Controller
 {
@@ -23,7 +24,7 @@ class BlogController extends Controller
         return Inertia::render('Blog/Index', ['posts' => $posts]);
     }
 
-    public function show(string $slug): Response
+    public function show(string $slug, BlogReferralAnalytics $referrals): Response
     {
         $query = BlogPost::published()->where('slug', $slug);
 
@@ -47,6 +48,8 @@ class BlogController extends Controller
             } catch (\Illuminate\Database\QueryException) {
                 // analytics migration not yet run — degrade gracefully
             }
+
+            $referrals->record($post, request());
         }
 
         $seo = null;

@@ -25,3 +25,10 @@
 - Frames permit only `allow-same-origin` for parent-side measurement; scripts remain blocked by sandbox and CSP. External resources and navigation remain disabled.
 - Verification: 22 Vitest tests, 12 PHP tests / 52 assertions, strict TypeScript checks and a temporary Vite production build passed (bundle-size warning only). Chromium checks covered editor/dialog/public rendering, existing saved iframes, transparency, small/long/empty/positioned content, viewBox-only SVG, mobile resizing and blocked script execution without runtime errors.
 - Browser checks used temporary layout/Inertia stubs; a consuming application's deployment was not changed. No lint script is configured in this package.
+
+## 2026-12-07 — Inbound UTM visits
+
+- With `blog.analytics = 'simple'`, the published post editor generates direct article URLs with a required `utm_source` and an optional `utm_campaign`. The same panel lists the top 50 source/campaign combinations by recorded visits.
+- Inbound visits are tracked separately from total views and outbound clicks. A keyed daily hash supports IP-based deduplication without storing raw IPs in the new table. Missing analytics storage does not prevent reading or editing a post.
+- Updated the README with installation and upgrade steps, tag and counting conventions, and the current preview sizing behavior.
+- Verification: 18 PHPUnit tests / 86 assertions, 23 Vitest tests, and strict TypeScript checks for the new panel and its test passed.

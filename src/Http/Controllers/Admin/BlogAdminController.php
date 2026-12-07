@@ -14,6 +14,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Nikv\Blog\Models\BlogPost;
 use Nikv\Blog\Support\BlogMarkdownRenderer;
+use Nikv\Blog\Support\BlogReferralAnalytics;
 
 class BlogAdminController extends Controller
 {
@@ -72,7 +73,7 @@ class BlogAdminController extends Controller
         ]);
     }
 
-    public function edit(int $id): Response
+    public function edit(int $id, BlogReferralAnalytics $referrals): Response
     {
         $post = BlogPost::when(
             config('blog.tags') === 'spatie-tags',
@@ -84,10 +85,15 @@ class BlogAdminController extends Controller
             ? $post->tags->pluck('name')->toArray()
             : [];
 
+        $analyticsEnabled = config('blog.analytics') === 'simple';
+        $published = $post->published_at !== null && $post->published_at->lte(now());
+
         return Inertia::render('Admin/BlogEdit', [
             'post'        => $data,
             'tagsEnabled' => config('blog.tags') === 'spatie-tags',
             'imageUploadUrl' => route(config('blog.admin_prefix').'.blog.images.store'),
+            'referralUrl' => $analyticsEnabled && $published ? route('blog.show', ['slug' => $post->slug]) : null,
+            'referralStats' => $analyticsEnabled ? $referrals->report($post) : null,
         ]);
     }
 

@@ -8,6 +8,7 @@ import { Markdown } from 'tiptap-markdown';
 import AppLayout from '@/Layouts/AppLayout';
 import BlogMediaDialog, { type MediaInsert } from './BlogMediaDialog';
 import { BlogImage, PreviewCodeBlock } from './BlogMediaExtensions';
+import BlogReferrals, { type ReferralStat } from './BlogReferrals';
 
 interface Post {
     id: number;
@@ -25,6 +26,8 @@ interface PageProps {
     post: Post;
     tagsEnabled?: boolean;
     imageUploadUrl: string;
+    referralUrl?: string | null;
+    referralStats?: ReferralStat[] | null;
 }
 
 interface MediaDialogState {
@@ -88,7 +91,7 @@ const toolbarBtnStyle = (active: boolean): React.CSSProperties => ({
     padding: '3px 9px',
 });
 
-export default function BlogEdit({ post, tagsEnabled, imageUploadUrl }: PageProps) {
+export default function BlogEdit({ post, tagsEnabled, imageUploadUrl, referralUrl, referralStats }: PageProps) {
     const isNew = !post.id;
     const fileRef = useRef<HTMLInputElement>(null);
     const coverRef = useRef<HTMLInputElement>(null);
@@ -234,6 +237,10 @@ export default function BlogEdit({ post, tagsEnabled, imageUploadUrl }: PageProp
                         onChange={handleImport}
                     />
                 </div>
+
+                {referralUrl || referralStats?.length ? (
+                    <BlogReferrals key={post.id} url={referralUrl} stats={referralStats ?? null} />
+                ) : null}
 
                 <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                     <div>
